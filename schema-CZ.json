@@ -389,7 +389,7 @@
                             "predmetHlasovani": {
                               "description": "Předmět hlasování",
                               "maxLength": 500,
-                              "type": "string"
+                              "type": ["string", "null"]
                             },
                             "urlNavrh": {
                               "description": "Odkaz na materiál k projednávanému bodu",

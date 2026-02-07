@@ -389,7 +389,7 @@
                             "votingTopic": {
                               "description": "Voting topic",
                               "maxLength": 500,
-                              "type": "string"
+                              "type": ["string", "null"]
                             },
                             "linkProposal": {
                               "description": "Link to the proposal on the voting topic",
