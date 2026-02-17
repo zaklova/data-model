@@ -9,12 +9,12 @@
       "properties": {
         "name": {
           "description": "Name of the body (e.g. Brno City Council)",
-          "maxLength": 100,
+          "maxLength": 150,
           "type": "string"
         },
         "officialWebUrl": {
           "description": "Link to the official municipality website",
-          "maxLength": 50,
+          "maxLength": 150,
           "type": "string"
         }
       },
@@ -29,7 +29,7 @@
         "properties": {
           "color": {
             "description": "Colour of political entity",
-            "maxLength": 7,
+            "maxLength": 10,
             "pattern": "^#[0-9,a-z,A-Z]{6}$",
             "type": "string"
           },
@@ -45,7 +45,7 @@
           },
           "shortName": {
             "description": "Short name of the political entity (from the voting record)",
-            "maxLength": 50,
+            "maxLength": 70,
             "type": "string"
           }
         },
@@ -116,7 +116,7 @@
                 },
                 "memberPartyShortName": {
                   "description": "Short name of the 'home' party (in the case of a coalition)",
-                  "maxLength": 50,
+                  "maxLength": 70,
                   "type": "string"
                 },
                 "to": {
@@ -388,7 +388,7 @@
                             },
                             "votingTopic": {
                               "description": "Voting topic",
-                              "maxLength": 500,
+                              "maxLength": 5000,
                               "type": ["string", "null"]
                             },
                             "linkProposal": {

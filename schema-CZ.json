@@ -9,12 +9,12 @@
       "properties": {
         "nazev": {
           "description": "Název orgánu (např. Zastupitelstvo města Brna)",
-          "maxLength": 100,
+          "maxLength": 150,
           "type": "string"
         },
         "oficialniWebUrl": {
           "description": "Odkaz na oficiální web municipality",
-          "maxLength": 50,
+          "maxLength": 150,
           "type": "string"
         }
       },
@@ -29,7 +29,7 @@
         "properties": {
           "barva": {
             "description": "Barva politického subjektu",
-            "maxLength": 7,
+            "maxLength": 10,
             "pattern": "^#[0-9,a-z,A-Z]{6}$",
             "type": "string"
           },
@@ -45,7 +45,7 @@
           },
           "zkrNazev": {
             "description": "Zkrácený název politického subjektu (z hlasovacího protokolu)",
-            "maxLength": 50,
+            "maxLength": 70,
             "type": "string"
           }
         },
@@ -116,7 +116,7 @@
                 },
                 "clenskaStranaZkrNazev": {
                   "description": "Zkrácený název 'domovské' strany (v případě koalice)",
-                  "maxLength": 50,
+                  "maxLength": 70,
                   "type": "string"
                 },
                 "do": {
@@ -388,7 +388,7 @@
                             },
                             "predmetHlasovani": {
                               "description": "Předmět hlasování",
-                              "maxLength": 500,
+                              "maxLength": 5000,
                               "type": ["string", "null"]
                             },
                             "urlNavrh": {
