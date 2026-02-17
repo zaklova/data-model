@@ -283,7 +283,7 @@
                   "description": "Sitting number",
                   "oneOf": [
                     {"type": "integer", "minimum": 1},
-                    {"type": "string", "maxLength": 10}
+                    {"type": "string", "maxLength": 20}
                   ]
                 },
                 "dateFrom": {
