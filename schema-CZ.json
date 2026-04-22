@@ -326,7 +326,7 @@
                         "description": "Číslo hlasování",
                         "oneOf": [
                           {"type": "integer", "minimum": 1},
-                          {"type": "string", "maxLength": 10}
+                          {"type": "string", "maxLength": 50}
                         ]
                       },
                       "id": {
