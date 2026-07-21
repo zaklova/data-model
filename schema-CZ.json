@@ -21,6 +21,38 @@
       "required": [ "nazev" ]
     },
     "politickeSubjekty": {
+      "description": "Pole s informacemi o volebních subjektech",
+      "type": "array",
+      "items": {
+        "description": "Záznam o konkrétním politickém subjektu (ev. koalici) figurující v hlasovacích protokolech",
+        "type": "object",
+        "properties": {
+          "barva": {
+            "description": "Barva politického subjektu",
+            "maxLength": 10,
+            "pattern": "^#[0-9,a-z,A-Z]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Jedinečný identifikátor politického subjektu",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "plnyNazev": {
+            "description": "Plný název politického subjektu",
+            "maxLength": 150,
+            "type": "string"
+          },
+          "zkrNazev": {
+            "description": "Zkrácený název politického subjektu (z hlasovacího protokolu)",
+            "maxLength": 70,
+            "type": "string"
+          }
+        },
+        "required": [ "id", "zkrNazev" ]
+      }
+    },
+    "politickeStrany": {
       "description": "Pole s informacemi o volebních stranách",
       "type": "array",
       "items": {
@@ -114,6 +146,11 @@
                   "minimum": 1,
                   "type": "integer"
                 },
+                "idPolitickaStrana": {
+                  "description": "Jedinečný identifikátor politické strany",
+                  "minimum": 1,
+                  "type": "integer"
+                },
                 "clenskaStranaZkrNazev": {
                   "description": "Zkrácený název 'domovské' strany (v případě koalice)",
                   "maxLength": 70,
@@ -153,6 +190,10 @@
           "datumNarozeni": {
             "description": "Datum narození osoby",
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "stat":{
+            "description": "Stát, ke kterému osoba patří",
             "type": "string"
           },
           "radaMesta": {
@@ -350,6 +391,13 @@
                       },
                       "proceduralni": {
                         "description": "Procedurální hlasování",
+                        "oneOf": [
+                          {"const": false, "description": "Ne"},
+                          {"const": true, "description": "Ano"}
+                        ]
+                      },
+                      "pozmenovaci": {
+                        "description": "Pozměňovací hlasování",
                         "oneOf": [
                           {"const": false, "description": "Ne"},
                           {"const": true, "description": "Ano"}
