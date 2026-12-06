@@ -9,27 +9,27 @@
       "properties": {
         "nazev": {
           "description": "Název orgánu (např. Zastupitelstvo města Brna)",
-          "maxLength": 100,
+          "maxLength": 150,
           "type": "string"
         },
         "oficialniWebUrl": {
           "description": "Odkaz na oficiální web municipality",
-          "maxLength": 50,
+          "maxLength": 150,
           "type": "string"
         }
       },
       "required": [ "nazev" ]
     },
     "politickeSubjekty": {
-      "description": "Pole s informacemi o volebních stranách",
+      "description": "Pole s informacemi o volebních subjektech",
       "type": "array",
       "items": {
-        "description": "Záznam o konkrétní politické straně (ev. koalici) figurující v hlasovacích protokolech",
+        "description": "Záznam o konkrétním politickém subjektu (ev. koalici) figurující v hlasovacích protokolech",
         "type": "object",
         "properties": {
           "barva": {
             "description": "Barva politického subjektu",
-            "maxLength": 7,
+            "maxLength": 10,
             "pattern": "^#[0-9,a-z,A-Z]{6}$",
             "type": "string"
           },
@@ -45,7 +45,39 @@
           },
           "zkrNazev": {
             "description": "Zkrácený název politického subjektu (z hlasovacího protokolu)",
-            "maxLength": 50,
+            "maxLength": 70,
+            "type": "string"
+          }
+        },
+        "required": [ "id", "zkrNazev" ]
+      }
+    },
+    "politickeStrany": {
+      "description": "Pole s informacemi o volebních stranách",
+      "type": "array",
+      "items": {
+        "description": "Záznam o konkrétní politické straně (ev. koalici) figurující v hlasovacích protokolech",
+        "type": "object",
+        "properties": {
+          "barva": {
+            "description": "Barva politického subjektu",
+            "maxLength": 10,
+            "pattern": "^#[0-9,a-z,A-Z]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Jedinečný identifikátor politického subjektu",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "plnyNazev": {
+            "description": "Plný název politického subjektu",
+            "maxLength": 150,
+            "type": "string"
+          },
+          "zkrNazev": {
+            "description": "Zkrácený název politického subjektu (z hlasovacího protokolu)",
+            "maxLength": 70,
             "type": "string"
           }
         },
@@ -114,9 +146,14 @@
                   "minimum": 1,
                   "type": "integer"
                 },
+                "idPolitickaStrana": {
+                  "description": "Jedinečný identifikátor politické strany",
+                  "minimum": 1,
+                  "type": "integer"
+                },
                 "clenskaStranaZkrNazev": {
                   "description": "Zkrácený název 'domovské' strany (v případě koalice)",
-                  "maxLength": 50,
+                  "maxLength": 70,
                   "type": "string"
                 },
                 "do": {
@@ -148,6 +185,15 @@
           "prijmeni": {
             "description": "Aktuální příjmení osoby",
             "maxLength": 50,
+            "type": "string"
+          },
+          "datumNarozeni": {
+            "description": "Datum narození osoby",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "stat":{
+            "description": "Stát, ke kterému osoba patří",
             "type": "string"
           },
           "radaMesta": {
@@ -219,8 +265,8 @@
               "required": [ "do", "idPolitickeSubjekty", "od" ]
             }
           },
-          "lidr": {
-            "description": "",
+          "vedeni": {
+            "description": "seznam všech členů, kteří jsou součástí vedení orgánu",
             "type": "array",
             "items": {
               "description": "",
@@ -232,7 +278,7 @@
                   "type": "integer"
                 },
                 "do": {
-                  "description": "Datum posledního zasedání, které lídr vedl, ve formátu YYYY-MM-DD",
+                  "description": "Datum posledního zasedání, kdy byl člen součástí vedení, ve formátu YYYY-MM-DD",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
                 },
@@ -242,12 +288,19 @@
                   "type": "string"
                 },
                 "od": {
-                  "description": "Datum prvního zasedání, které lídr vedl, ve formátu YYYY-MM-DD",
+                  "description": "Datum prvního zasedání, kdy byl člen součástí vedení, ve formátu YYYY-MM-DD",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
+                },
+                "lidr": {
+                  "description": "Pozice v rámci vedení",
+                  "oneOf": [
+                    {"const": true, "description": "Lídr vedení"},
+                    {"const": false, "description": "Jiný člen vedení"}
+                  ]
                 }
               },
-              "required": [ "idZastupitel", "do", "funkce", "od" ]
+              "required": [ "idZastupitel", "do", "funkce", "od", "lidr" ]
             }
           },
           "od": {
@@ -269,15 +322,17 @@
               "properties": {
                 "cislo": {
                   "description": "Číslo zasedání",
-                  "maxLength": 10,
-                  "type": "string"
-                }, 
-                "datum": {
-                  "description": "Datum zasedání ve formátu YYYY-MM-DD",
+                  "oneOf": [
+                    {"type": "integer", "minimum": 1},
+                    {"type": "string", "maxLength": 20}
+                  ]
+                },
+                "datumOd": {
+                  "description": "Datum začátku zasedání ve formátu YYYY-MM-DD",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
-                }, 
-                "do": {
+                },
+                "datumDo": {
                   "description": "Datum ukončení zasedání ve formátu YYYY-MM-DD",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
@@ -297,14 +352,23 @@
                         ]
                       },
                       "cas": {
-                        "description": "Čas hlasování ve formátu hh:mm:ss",
-                        "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$",
-                        "type": "string"
+                        "description": "Čas hlasování ve formátu hh:mm:ss nebo yyyy-mm-dd hh:mm:ss",
+                        "type": "string",
+                        "oneOf": [
+                          {
+                            "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                          },
+                          {
+                            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                          }
+                        ]
                       },
                       "cislo": {
                         "description": "Číslo hlasování",
-                        "maxLength": 10,
-                        "type": "string"
+                        "oneOf": [
+                          {"type": "integer", "minimum": 1},
+                          {"type": "string", "maxLength": 50}
+                        ]
                       },
                       "id": {
                         "description": "Jedinečný identifikátor hlasování",
@@ -327,6 +391,13 @@
                       },
                       "proceduralni": {
                         "description": "Procedurální hlasování",
+                        "oneOf": [
+                          {"const": false, "description": "Ne"},
+                          {"const": true, "description": "Ano"}
+                        ]
+                      },
+                      "pozmenovaci": {
+                        "description": "Pozměňovací hlasování",
                         "oneOf": [
                           {"const": false, "description": "Ne"},
                           {"const": true, "description": "Ano"}
@@ -365,8 +436,8 @@
                             },
                             "predmetHlasovani": {
                               "description": "Předmět hlasování",
-                              "maxLength": 500,
-                              "type": "string"
+                              "maxLength": 5000,
+                              "type": ["string", "null"]
                             },
                             "urlNavrh": {
                               "description": "Odkaz na materiál k projednávanému bodu",
@@ -420,6 +491,11 @@
                         "maxLength": 150,
                         "type": "string"
                       },
+                      "dokumenty": {
+                        "description": "Identifikátor dokumentu k danému hlasování",
+                        "minimum": 1,
+                        "type": "integer"
+                      },
                       "zastupiteleHlasy": {
                         "description": "Hlasy jednotlivých zastupitelů",
                         "type": "array",
@@ -467,11 +543,6 @@
                   "minimum": 1,
                   "type": "integer"
                 },
-                "od": {
-                  "description": "Datum zahájení zasedání ve formátu YYYY-MM-DD",
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-                  "type": "string"
-                },
                 "url": {
                   "description": "Odkazy k zasedání na webu municipality",
                   "type": "object",
@@ -494,14 +565,57 @@
                   }
                 }
               },
-              "oneOf": [
-                { "required": [ "cislo", "datum", "hlasovani" ] },
-                { "required": [ "cislo", "do", "hlasovani", "od" ] }
-              ]
+              "required": [ "cislo", "datumDo", "hlasovani", "datumOd" ]
             }
           }
         },
-        "required": [ "do", "koalice", "lidr", "od", "poradiZastupitelstva", "zasedani" ]
+        "oneOf": [
+          {
+            "required": [ "do", "koalice", "lidr", "od", "poradiZastupitelstva", "zasedani" ]
+          },
+          {
+            "required": [ "do", "koalice", "vedeni", "od", "poradiZastupitelstva", "zasedani" ]
+          }
+        ]
+      }
+    },
+    "dokumenty": {
+      "description": "Pole s informacemi o dokumentech vytvořených v rámci hlasování orgánu",
+      "type": "array",
+      "items": {
+        "description": "Záznam o dokumentu",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Identifikátor dokumentu",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "nazev": {
+            "description": "Název dokumentu",
+            "type": "string",
+            "maxLength": 255
+          },
+          "typDokumentu": {
+            "description": "Konkrétní typ dokumentu (např. příloha k hlasování)"
+          },
+          "url": {
+            "description": "Konkrétní URL k dokumentu",
+            "type": ["string","null"],
+            "maxLength": 255
+          },
+          "popis": {
+            "description": "Stručný popis obsahu dokumentu",
+            "type": ["string","null"],
+            "maxLength": 255
+          },
+          "idNadrazenyDokument": {
+            "description": "ID nadřazeného dokumentu",
+            "minimum": 1,
+            "type": ["integer", "null"]
+          }
+        },
+        "required": ["id", "nazev", "typDokumentu"]
       }
     }
   },

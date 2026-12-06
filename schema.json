@@ -9,12 +9,12 @@
       "properties": {
         "name": {
           "description": "Name of the body (e.g. Brno City Council)",
-          "maxLength": 100,
+          "maxLength": 150,
           "type": "string"
         },
         "officialWebUrl": {
           "description": "Link to the official municipality website",
-          "maxLength": 50,
+          "maxLength": 150,
           "type": "string"
         }
       },
@@ -29,7 +29,7 @@
         "properties": {
           "color": {
             "description": "Colour of political entity",
-            "maxLength": 7,
+            "maxLength": 10,
             "pattern": "^#[0-9,a-z,A-Z]{6}$",
             "type": "string"
           },
@@ -45,7 +45,39 @@
           },
           "shortName": {
             "description": "Short name of the political entity (from the voting record)",
-            "maxLength": 50,
+            "maxLength": 70,
+            "type": "string"
+          }
+        },
+        "required": [ "id", "shortName" ]
+      }
+    },
+    "politicalParties": {
+      "description": "Array with information about political parties",
+      "type": "array",
+      "items": {
+        "description": "Record of a specific political party (or coalition) appearing in the voting records",
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "Colour of political party",
+            "maxLength": 10,
+            "pattern": "^#[0-9,a-z,A-Z]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique identifier of the political party",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "fullName": {
+            "description": "Full name of political party",
+            "maxLength": 150,
+            "type": "string"
+          },
+          "shortName": {
+            "description": "Short name of the political party (from the voting record)",
+            "maxLength": 70,
             "type": "string"
           }
         },
@@ -114,9 +146,14 @@
                   "minimum": 1,
                   "type": "integer"
                 },
+                "idPoliticalParty": {
+                  "description": "Unique identifier of the political party",
+                  "minimum": 1,
+                  "type": "integer"
+                },
                 "memberPartyShortName": {
                   "description": "Short name of the 'home' party (in the case of a coalition)",
-                  "maxLength": 50,
+                  "maxLength": 70,
                   "type": "string"
                 },
                 "to": {
@@ -148,6 +185,15 @@
           "surname": {
             "description": "Actual surname of the person",
             "maxLength": 50,
+            "type": "string"
+          },
+          "birthdate": {
+            "description": "Birthdate of the person",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "state": {
+            "description": "State to which the person belongs",
             "type": "string"
           },
           "cityBoard": {
@@ -219,8 +265,8 @@
               "required": [ "to", "idPoliticalEntities", "from" ]
             }
           },
-          "leader": {
-            "description": "",
+          "leadership": {
+            "description": "array of all deputies that were part of the leadership of the council",
             "type": "array",
             "items": {
               "description": "",
@@ -232,7 +278,7 @@
                   "type": "integer"
                 },
                 "to": {
-                  "description": "Date of the last sitting led by the leader, in YYYY-MM-DD format",
+                  "description": "Date of the first meeting for which the member was part of leadership, in YYYY-MM-DD format",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
                 },
@@ -242,12 +288,19 @@
                   "type": "string"
                 },
                 "from": {
-                  "description": "Date of the first sitting led by the leader, in YYYY-MM-DD format",
+                  "description": "Date of the last meeting for which the member was part of leadership, in YYYY-MM-DD format",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
+                },
+                "leader": {
+                  "description": "Position of the person in the leadership",
+                  "oneOf": [
+                    {"const": true, "description": "Leader of the leadership"},
+                    {"const": false, "description": "Other member of the leadership"}
+                  ]
                 }
               },
-              "required": [ "idRepresentative", "to", "function", "from" ]
+              "required": [ "idRepresentative", "to", "function", "from", "leader" ]
             }
           },
           "from": {
@@ -269,15 +322,17 @@
               "properties": {
                 "number": {
                   "description": "Sitting number",
-                  "maxLength": 10,
-                  "type": "string"
-                }, 
-                "date": {
-                  "description": "Sitting date in YYYY-MM-DD format",
+                  "oneOf": [
+                    {"type": "integer", "minimum": 1},
+                    {"type": "string", "maxLength": 20}
+                  ]
+                },
+                "dateFrom": {
+                  "description": "Start date of the sitting in YYYY-MM-DD format",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
-                }, 
-                "to": {
+                },
+                "dateTo": {
                   "description": "End date of the sitting in YYYY-MM-DD format",
                   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
                   "type": "string"
@@ -297,14 +352,23 @@
                         ]
                       },
                       "time": {
-                        "description": "Time of voting in hh:mm:ss format",
-                        "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$",
-                        "type": "string"
+                        "description": "Time of the voting in hh:mm:ss or yyyy-mm-dd hh:mm:ss format",
+                        "type": "string",
+                        "oneOf": [
+                          {
+                            "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                          },
+                          {
+                            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+                          }
+                        ]
                       },
                       "number": {
                         "description": "Voting number",
-                        "maxLength": 10,
-                        "type": "string"
+                        "oneOf": [
+                          {"type": "integer", "minimum": 1},
+                          {"type": "string", "maxLength": 50}
+                        ]
                       },
                       "id": {
                         "description": "Unique voting identifier",
@@ -327,6 +391,13 @@
                       },
                       "procedural": {
                         "description": "Procedural voting",
+                        "oneOf": [
+                          {"const": false, "description": "No"},
+                          {"const": true, "description": "Yes"}
+                        ]
+                      },
+                      "amendment": {
+                        "description": "Amendment voting",
                         "oneOf": [
                           {"const": false, "description": "No"},
                           {"const": true, "description": "Yes"}
@@ -365,8 +436,8 @@
                             },
                             "votingTopic": {
                               "description": "Voting topic",
-                              "maxLength": 500,
-                              "type": "string"
+                              "maxLength": 5000,
+                              "type": ["string", "null"]
                             },
                             "linkProposal": {
                               "description": "Link to the proposal on the voting topic",
@@ -420,6 +491,11 @@
                         "maxLength": 150,
                         "type": "string"
                       },
+                      "dokumenty": {
+                        "description": "Identifier of a document related to the voting record",
+                        "minimum": 1,
+                        "type": "integer"
+                      },
                       "representativeVotes": {
                         "description": "Votes of individual representatives",
                         "type": "array",
@@ -467,11 +543,6 @@
                   "minimum": 1,
                   "type": "integer"
                 },
-                "from": {
-                  "description": "Start date of the sitting in YYYY-MM-DD format",
-                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-                  "type": "string"
-                },
                 "link": {
                   "description": "Links to the sitting on the municipality website",
                   "type": "object",
@@ -493,15 +564,58 @@
                     }
                   }
                 }
-              },
-              "oneOf": [
-                { "required": [ "number", "date", "votingRecords" ] },
-                { "required": [ "number", "to", "votingRecords", "from" ] }
-              ]
+              },    
+              "required": [ "number", "dateTo", "votingRecords", "dateFrom" ] 
             }
           }
         },
-        "required": [ "to", "coalition", "leader", "from", "orderCouncil", "sittings" ]
+        "oneOf": [
+          {
+            "required": [ "to", "coalition", "leader", "from", "orderCouncil", "sittings" ]
+          },
+          {
+            "required": [ "coalition", "leadership", "from", "orderCouncil", "sittings" ]
+          }
+        ]
+      }
+    },
+    "documents": {
+      "description": "Array of the information about documents created durign the council's votings",
+      "type": "array",
+      "items": {
+        "description": "Document record",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Document identifier",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name of the document",
+            "type": "string",
+            "maxLength": 255
+          },
+          "documentType": {
+            "description": "Concrete type of the document (e.g. resolution, decree, etc.)"
+          },
+          "url": {
+            "description": "URL of the document",
+            "type": ["string","null"],
+            "maxLength": 255
+          },
+          "description": {
+            "description": "Brief description of the document",
+            "type": ["string","null"],
+            "maxLength": 255
+          },
+          "idParentDocument": {
+            "description": "ID of the parent document",
+            "minimum": 1,
+            "type": ["integer", "null"]
+          }
+        },
+        "required": ["id", "name", "documentType"]
       }
     }
   },
